@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birth Prep Checklist</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --cream: #FDF8F2;
+    --warm: #F5EDE0;
+    --blush: #E8C5A8;
+    --terracotta: #C47F5A;
+    --deep: #3D2B1F;
+    --mid: #7A5C47;
+    --sage: #7A9E7E;
+    --sage-light: #C8DEC9;
+    --urgent: #C8453A;
+    --urgent-light: #FAE8E7;
+    --check: #4A8C52;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: var(--deep);
+    color: var(--cream);
+    padding: 24px 20px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(61,43,31,0.18);
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  header .sub {
+    font-size: 0.78rem;
+    color: var(--blush);
+    margin-top: 4px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .progress-bar-wrap {
+    margin-top: 14px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--blush);
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.72rem;
+    color: var(--blush);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: var(--warm);
+    border-bottom: 2px solid var(--blush);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--mid);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active {
+    color: var(--terracotta);
+    border-bottom-color: var(--terracotta);
+    font-weight: 600;
+  }
+  .tab:hover:not(.active) { color: var(--deep); }
+
+  .panel { display: none; padding: 0 0 20px; }
+  .panel.active { display: block; }
+
+  .week-block {
+    margin: 16px 16px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(196,127,90,0.15);
+    background: white;
+    box-shadow: 0 1px 4px rgba(61,43,31,0.06);
+  }
+
+  .week-header {
+    padding: 13px 16px;
+    background: var(--warm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .week-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--deep);
+  }
+  .week-header .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--blush);
+    color: var(--deep);
+    letter-spacing: 0.02em;
+  }
+  .week-header .badge.urgent {
+    background: var(--urgent-light);
+    color: var(--urgent);
+  }
+  .week-header .badge.done {
+    background: #E6F4E8;
+    color: var(--check);
+  }
+  .week-header .chevron {
+    font-size: 0.75rem;
+    color: var(--mid);
+    transition: transform 0.25s;
+    margin-left: 8px;
+  }
+  .week-block.collapsed .chevron { transform: rotate(-90deg); }
+  .week-block.collapsed .week-items { display: none; }
+
+  .week-items { padding: 6px 0 10px; }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 0;
+  }
+  .item:hover { background: var(--cream); }
+  .item.checked .item-text { color: #AAA; text-decoration: line-through; }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--blush);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: white;
+  }
+  .item.checked .checkbox {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+  .item.checked .checkbox::after {
+    content: '✓';
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .item-text {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--deep);
+    flex: 1;
+  }
+  .item-text .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1px 7px;
+    border-radius: 100px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .tag.urgent { background: var(--urgent-light); color: var(--urgent); }
+  .tag.you { background: #E8F0FB; color: #3B6DBF; }
+  .tag.both { background: #F3EBF9; color: #7B4DA8; }
+
+  /* Daily rhythm panel */
+  .rhythm-card {
+    margin: 16px 16px 0;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid rgba(196,127,90,0.15);
+    box-shadow: 0 1px 4px rgba(61,43,31,0.06);
+    overflow: hidden;
+  }
+  .rhythm-header {
+    padding: 13px 16px 11px;
+    background: var(--warm);
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--deep);
+  }
+  .rhythm-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 16px;
+    border-top: 1px solid var(--cream);
+  }
+  .rhythm-who {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: white;
+    background: var(--terracotta);
+    padding: 2px 9px;
+    border-radius: 100px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .rhythm-who.partner { background: var(--sage); }
+  .rhythm-who.both { background: var(--mid); }
+  .rhythm-text {
+    font-size: 0.87rem;
+    line-height: 1.45;
+    color: var(--deep);
+  }
+  .rhythm-note {
+    font-size: 0.78rem;
+    color: var(--mid);
+    margin-top: 3px;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    padding: 18px 16px 6px;
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 24px auto 0;
+    padding: 8px 20px;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: var(--mid);
+    background: none;
+    border: 1px solid var(--blush);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--warm); color: var(--deep); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sub">Starting ~31–32 weeks</div>
+  <h1>Birth Prep Checklist</h1>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 of 0 done</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('weekly')">By Week</button>
+  <button class="tab" onclick="showPanel('daily')">Daily Habits</button>
+  <button class="tab" onclick="showPanel('birthplan')">Birth Plan</button>
+</div>
+
+<!-- ======= WEEKLY PANEL ======= -->
+<div class="panel active" id="panel-weekly">
+
+  <div class="week-block" id="block-3132">
+    <div class="week-header" onclick="toggleBlock('block-3132')">
+      <h3>Weeks 31–32 <span style="font-size:0.75rem;color:var(--mid);font-family:'DM Sans',sans-serif;font-weight:400;">Now</span></h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge urgent">Do now</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="week-items">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Book birth doula <span class="tag urgent">urgent</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Schedule hospital tour <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Pre-register at hospital (usually online) <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Start building hospital bag list — buy any missing items <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Draft birth plan and review it with OB/midwife at next visit <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Buy coconut oil or vitamin E oil for perineal massage (start at week 34) <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Set up bassinet/bedside sleeper in bedroom <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Confirm car seat is purchased — schedule installation check (fire station does free checks) <span class="tag you">you</span></div></div>
+    </div>
+  </div>
+
+  <div class="week-block" id="block-3334">
+    <div class="week-header" onclick="toggleBlock('block-3334')">
+      <h3>Weeks 33–34</h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge">~2 weeks away</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="week-items">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Begin perineal massage (1–2x per week) <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Take hospital tour <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Do test drive to hospital — find parking, entrance, route <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Book pelvic floor PT appointment (1–2 sessions before birth) <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Research and start practicing labor breathing techniques together <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Finalize birth doula — confirm on-call plan for labor <span class="tag urgent">urgent</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Stock freezer meals or easy-prep food for postpartum <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Wash and fold all baby clothes, swaddles, bedding <span class="tag you">you</span></div></div>
+    </div>
+  </div>
+
+  <div class="week-block" id="block-3536">
+    <div class="week-header" onclick="toggleBlock('block-3536')">
+      <h3>Weeks 35–36 <span style="font-size:0.75rem;color:var(--urgent);font-family:'DM Sans',sans-serif;font-weight:600;">⚑ Bag deadline</span></h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge urgent">Pack by here</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="week-items">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Hospital bag FULLY packed — hers, baby's, yours <span class="tag urgent">urgent</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Car seat installed and checked <span class="tag urgent">urgent</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Finalize and print birth plan — bring copy to next OB visit <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Group B strep test at OB visit (routine around week 36) <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Stock postpartum supplies: pads, Dermoplast/Frida Mom spray, stool softeners, witch hazel pads, nursing pads, nipple cream <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Know the signs of labor — review together (contractions, water breaking, bloody show) <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Save hospital number in your phone; know which entrance to use after hours <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Confirm birth doula knows your due date, has your contact, is on call <span class="tag you">you</span></div></div>
+    </div>
+  </div>
+
+  <div class="week-block" id="block-3738">
+    <div class="week-header" onclick="toggleBlock('block-3738')">
+      <h3>Weeks 37–38</h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge">Full term soon</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="week-items">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Bag is by the door or in the car <span class="tag urgent">urgent</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Confirm pediatrician knows the birth is coming — first appointment usually within 3–5 days of discharge <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Add OB and doula to phone favorites for 1-tap calling <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Set up diaper changing station (diapers, wipes, cream, trash) <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Discuss early labor plan — at what point do you call doula? When do you go to hospital? <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Ask OB: what is the hospital's induction policy? What triggers it? <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Confirm insurance covers delivery, doula, pediatrician <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Add baby to health insurance benefits (remember: 30-day window from birth) <span class="tag you">you</span></div></div>
+    </div>
+  </div>
+
+  <div class="week-block" id="block-3940">
+    <div class="week-header" onclick="toggleBlock('block-3940')">
+      <h3>Weeks 39–40+</h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge">Final stretch</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="week-items">
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Rest. That's the job. <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Continue perineal massage up to birth <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Track fetal movement daily — call OB if noticeably decreased <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Watch for labor signs: contractions 5 min apart, water breaking, bloody show <span class="tag both">both</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Keep birth doula updated on any early symptoms <span class="tag you">you</span></div></div>
+      <div class="item" onclick="toggle(this)"><div class="checkbox"></div><div class="item-text">Know what to do when labor starts — call birth doula first, then decide when to go in <span class="tag both">both</span></div></div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">Reset all checkboxes</button>
+</div>
+
+<!-- ======= DAILY HABITS PANEL ======= -->
+<div class="panel" id="panel-daily">
+
+  <div class="section-label">Every day</div>
+
+  <div class="rhythm-card">
+    <div class="rhythm-header">Her Daily Routine</div>
+    <div class="rhythm-row">
+      <div class="rhythm-who">her</div>
+      <div>
+        <div class="rhythm-text">Walk 20–30 min (or prenatal yoga)</div>
+        <div class="rhythm-note">Helps baby position, circulation, reduces labor pain</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who">her</div>
+      <div>
+        <div class="rhythm-text">Kegels — AND pelvic floor release</div>
+        <div class="rhythm-note">Both the squeeze and the let-go matter for birth</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who">her</div>
+      <div>
+        <div class="rhythm-text">Deep squats or butterfly pose (5–10 min)</div>
+        <div class="rhythm-note">Opens pelvis, relaxes pelvic floor muscles</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who">her</div>
+      <div>
+        <div class="rhythm-text">Forward-leaning positions when resting</div>
+        <div class="rhythm-note">Encourages baby into optimal position (hands &amp; knees, leaning on birth ball)</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who">her</div>
+      <div>
+        <div class="rhythm-text">Practice slow exhale breathing for 5 min</div>
+        <div class="rhythm-note">This is your labor pain tool — build the habit now</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who">her</div>
+      <div>
+        <div class="rhythm-text">Track fetal movement (from week 28+)</div>
+        <div class="rhythm-note">Note any big changes; call OB if noticeably reduced</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rhythm-card">
+    <div class="rhythm-header">Your Daily Role</div>
+    <div class="rhythm-row">
+      <div class="rhythm-who partner">you</div>
+      <div>
+        <div class="rhythm-text">Take on the physical stuff without being asked</div>
+        <div class="rhythm-note">Groceries, cooking, anything that involves bending/lifting/standing long</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who partner">you</div>
+      <div>
+        <div class="rhythm-text">Evening check-in: "What do you need tonight?"</div>
+        <div class="rhythm-note">Back rub, foot rub, just watching something — ask, don't guess</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who partner">you</div>
+      <div>
+        <div class="rhythm-text">Handle logistics she's worried about before she asks</div>
+        <div class="rhythm-note">The checklist is the list — knock things off proactively</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Every week (from week 34)</div>
+
+  <div class="rhythm-card">
+    <div class="rhythm-header">Weekly Together</div>
+    <div class="rhythm-row">
+      <div class="rhythm-who both">both</div>
+      <div>
+        <div class="rhythm-text">Perineal massage 1–2x per week</div>
+        <div class="rhythm-note">Reduces tearing risk — use coconut oil, 5 min is enough</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who both">both</div>
+      <div>
+        <div class="rhythm-text">Review birth plan together once</div>
+        <div class="rhythm-note">Make sure you both know it cold — you'll be speaking for her in the room</div>
+      </div>
+    </div>
+    <div class="rhythm-row">
+      <div class="rhythm-who both">both</div>
+      <div>
+        <div class="rhythm-text">Practice labor breathing together</div>
+        <div class="rhythm-note">You breathe with her during contractions — it actually helps</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= BIRTH PLAN PANEL ======= -->
+<div class="panel" id="panel-birthplan">
+
+  <div class="section-label">Labor</div>
+  <div class="rhythm-card">
+    <div class="rhythm-row"><div class="rhythm-who both">room</div><div><div class="rhythm-text">Spouse + doula allowed in room</div></div></div>
+    <div class="rhythm-row"><div class="rhythm-who both">pain</div><div><div class="rhythm-text">Light epidural — enough to still change positions (laboring on knees, etc.)</div></div></div>
+  </div>
+
+  <div class="section-label">After delivery</div>
+  <div class="rhythm-card">
+    <div class="rhythm-row"><div class="rhythm-who partner">skin</div><div><div class="rhythm-text">Immediate, uninterrupted skin-to-skin with mom</div></div></div>
+    <div class="rhythm-row"><div class="rhythm-who partner">cord</div><div>
+      <div class="rhythm-text">Delay cord clamping — wait until white/grey AND placenta delivered</div>
+      <div class="rhythm-note">Do not cut until it naturally stops pulsing. Do not extract cord blood.</div>
+    </div></div>
+    <div class="rhythm-row"><div class="rhythm-who partner">bath</div><div>
+      <div class="rhythm-text">No baby bath — leave vernix on skin</div>
+    </div></div>
+    <div class="rhythm-row"><div class="rhythm-who partner">assess</div><div>
+      <div class="rhythm-text">Baby assessments while in mom's arms</div>
+    </div></div>
+    <div class="rhythm-row"><div class="rhythm-who partner">dad</div><div>
+      <div class="rhythm-text">Dad skin-to-skin when mom is resting, showering, or needs a break</div>
+    </div></div>
+    <div class="rhythm-row"><div class="rhythm-who partner">feed</div><div>
+      <div class="rhythm-text">Start breastfeeding immediately — ask lactation nurse about hand expressing</div>
+      <div class="rhythm-note">Offer breast when soft, not when full. Soft = brain makes more milk.</div>
+    </div></div>
+  </div>
+
+  <div class="section-label">Medications / Procedures</div>
+  <div class="rhythm-card">
+    <div class="rhythm-row"><div class="rhythm-who both">✓ ok</div><div><div class="rhythm-text">Vitamin K shot — approved</div></div></div>
+    <div class="rhythm-row"><div class="rhythm-who both">✓ ok</div><div><div class="rhythm-text">Erythromycin eye ointment — approved</div></div></div>
+    <div class="rhythm-row"><div class="rhythm-who partner">?</div><div>
+      <div class="rhythm-text">Hep B shot — personal choice</div>
+      <div class="rhythm-note">Delay to 2-month visit OR get on day 1. Decide before birth.</div>
+    </div></div>
+    <div class="rhythm-row"><div class="rhythm-who" style="background:var(--urgent)">✗ no</div><div><div class="rhythm-text">Do not circumcise</div></div></div>
+  </div>
+
+  <div class="section-label">If C-section</div>
+  <div class="rhythm-card">
+    <div class="rhythm-row"><div class="rhythm-who both">note</div><div><div class="rhythm-text">All above preferences apply after cord is clamped in the OR</div></div></div>
+  </div>
+
+  <div class="section-label">At discharge — don't forget</div>
+  <div class="rhythm-card">
+    <div class="rhythm-row"><div class="rhythm-who" style="background:var(--terracotta)">bill</div><div>
+      <div class="rhythm-text">Do NOT pay the hospital bill at the hospital</div>
+      <div class="rhythm-note">Call the number on the bill. Request itemized bill. Dispute incorrect or double charges. Ask: "Can you offer a discount if I pay in full today?" (20–30% possible, varies by time of month.)</div>
+    </div></div>
+    <div class="rhythm-row"><div class="rhythm-who" style="background:var(--terracotta)">ins</div><div>
+      <div class="rhythm-text">Add baby to health insurance within 30 days of birth</div>
+      <div class="rhythm-note">Okta → snow globe</div>
+    </div></div>
+  </div>
+
+</div>
+
+<script>
+  function showPanel(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    event.target.classList.add('active');
+    updateProgress();
+  }
+
+  function toggle(el) {
+    el.classList.toggle('checked');
+    saveState();
+    updateProgress();
+  }
+
+  function toggleBlock(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('#panel-weekly .item');
+    const done = document.querySelectorAll('#panel-weekly .item.checked');
+    const pct = all.length ? Math.round(done.length / all.length * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = done.length + ' of ' + all.length + ' done';
+  }
+
+  function saveState() {
+    const items = document.querySelectorAll('.item');
+    const state = Array.from(items).map(i => i.classList.contains('checked'));
+    localStorage.setItem('birthprepv1', JSON.stringify(state));
+  }
+
+  function loadState() {
+    try {
+      const state = JSON.parse(localStorage.getItem('birthprepv1') || '[]');
+      const items = document.querySelectorAll('.item');
+      items.forEach((item, i) => {
+        if (state[i]) item.classList.add('checked');
+      });
+    } catch(e) {}
+    updateProgress();
+  }
+
+  function resetAll() {
+    if (confirm('Reset all checkboxes?')) {
+      document.querySelectorAll('.item').forEach(i => i.classList.remove('checked'));
+      saveState();
+      updateProgress();
+    }
+  }
+
+  loadState();
+</script>
+</body>
+</html>
